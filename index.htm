@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mundo dos Dinossauros Imersivo</title>
+<style>
+body {
+  margin:0;
+  font-family:'Arial', sans-serif;
+  background: linear-gradient(120deg,#5a4d3c,#7c6b4a,#4b5e3b);
+  color:#e0e0d1;
+  overflow-x:hidden;
+  position: relative;
+}
+
+header {
+  position: fixed; top:0; width:100%; height:60px;
+  display:flex; justify-content:space-between; align-items:center;
+  background: rgba(75, 94, 59,0.8); padding:0 30px; z-index:100;
+  backdrop-filter: blur(8px);
+}
+header h1 {font-family:'Orbitron', sans-serif; color:#c4e17f;}
+nav a {color:#c4e17f; text-decoration:none; margin-left:20px; font-weight:bold; transition:0.3s;}
+nav a:hover {color:#ffd17f;}
+
+/* Seção 3D */
+#dino-section {
+  width:100%; height:70vh;
+  perspective: 1500px;
+  display:flex; justify-content:center; align-items:center;
+  position: relative;
+  overflow: hidden;
+  margin-top:60px;
+}
+
+/* Dinossauro simplificado */
+.dino3d {
+  width:100px; height:50px;
+  position:absolute;
+  transform-style: preserve-3d;
+}
+.dino3d .body {
+  width:100px; height:30px;
+  background:#c4e17f;
+  border-radius:15px;
+  position:absolute; top:20px;
+}
+.dino3d .head {
+  width:25px; height:25px;
+  background:#c4e17f;
+  border-radius:50%;
+  position:absolute; top:10px; left:90px;
+}
+.dino3d .tail {
+  width:30px; height:10px;
+  background:#c4e17f;
+  position:absolute; top:25px; left:-30px;
+  border-radius:5px;
+  transform-origin:right center;
+}
+.dino3d .leg-left, .dino3d .leg-right {
+  width:10px; height:20px;
+  background:#c4e17f;
+  position:absolute; bottom:0;
+  border-radius:3px;
+}
+.dino3d .leg-left {left:15px;}
+.dino3d .leg-right {left:70px;}
+
+/* Partículas */
+.particle {
+  position:absolute;
+  width:5px; height:5px;
+  background: rgba(196,225,127,0.4);
+  border-radius:50%;
+  pointer-events:none;
+}
+
+section {
+  padding:80px 20px; max-width:1200px; margin:0 auto;
+}
+h2 {font-family:'Orbitron', sans-serif; color:#c4e17f; margin-bottom:20px;}
+p {font-size:18px; line-height:1.6; color:#e0e0d1;}
+
+.gallery {display:flex; flex-wrap:wrap; gap:20px; justify-content:center; margin-top:40px;}
+.card {background:rgba(255,255,255,0.05); border:1px solid #c4e17f; border-radius:15px;
+  width:250px; height:300px; display:flex; align-items:center; justify-content:center;
+  transition:0.4s; cursor:pointer; perspective:1000px;}
+.card:hover {transform:rotateY(10deg) scale(1.05); background:rgba(196,225,127,0.1);}
+
+/* Dino Game */
+#dino-game {
+  width:100%; height:200px; background:#4b5e3b; position:relative; overflow:hidden; margin-top:50px; border-radius:10px;
+}
+#player {width:40px; height:40px; background:#c4e17f; position:absolute; bottom:0; left:50px; border-radius:5px;}
+.cactus {width:20px; height:40px; background:#7c6b4a; position:absolute; bottom:0; right:0; border-radius:3px;}
+
+/* Footer */
+footer {
+  padding:40px 20px; text-align:center; background: rgba(75,94,59,0.8); margin-top:50px;
+}
+footer a {color:#c4e17f; margin:0 10px; text-decoration:none;}
+
+@media(max-width:768px){
+  .dino3d {width:80px; height:40px;}
+  .dino3d .body {width:80px; height:20px; top:15px;}
+  .dino3d .head {width:20px; height:20px; top:5px; left:70px;}
+  .dino3d .tail {width:20px; height:8px; top:20px; left:-20px;}
+  .dino3d .leg-left {width:8px; height:15px;}
+  .dino3d .leg-right {width:8px; height:15px; left:55px;}
+  #player {width:25px; height:25px; left:30px;}
+  .cactus {width:15px; height:25px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Mundo Dino</h1>
+  <nav>
+    <a href="#history">História</a>
+    <a href="#species">Espécies</a>
+    <a href="#gallery">Galeria</a>
+    <a href="#dino-game">Jogo</a>
+  </nav>
+</header>
+
+<div id="dino-section"></div>
+
+<section id="history">
+  <h2>História dos Dinossauros</h2>
+  <p>Os dinossauros dominaram a Terra por milhões de anos...</p>
+</section>
+
+<section id="species">
+  <h2>Espécies Famosas</h2>
+  <div class="gallery">
+    <div class="card">Tiranossauro Rex</div>
+    <div class="card">Velociraptor</div>
+    <div class="card">Tricerátops</div>
+    <div class="card">Brachiosaurus</div>
+  </div>
+</section>
+
+<section id="dino-game-section">
+  <h2>Jogo do Dinossauro</h2>
+  <div id="dino-game">
+    <div id="player"></div>
+    <div class="cactus" id="cactus"></div>
+    <p id="score" style="position:absolute;top:5px;right:10px;color:#c4e17f;font-weight:bold;">0</p>
+  </div>
+</section>
+
+<footer>
+  <p>Desenvolvido por Você © 2025</p>
+  <p><a href="#">Instagram</a> | <a href="#">Twitter</a> | <a href="#">YouTube</a></p>
+</footer>
+
+<script>
+/* DINOSSAUROS 3D COM MOVIMENTO HORIZONTAL */
+const dinoSection = document.getElementById('dino-section');
+const dinos = [];
+const numDinos=5;
+
+for(let i=0;i<numDinos;i++){
+  const d=document.createElement('div');
+  d.className='dino3d';
+  const leftPos = Math.random()*80;
+  d.style.left = leftPos + 'vw';
+  d.style.top = 40 + Math.random()*30 + 'px';
+  
+  const body=document.createElement('div'); body.className='body';
+  const head=document.createElement('div'); head.className='head';
+  const tail=document.createElement('div'); tail.className='tail';
+  const legL=document.createElement('div'); legL.className='leg-left';
+  const legR=document.createElement('div'); legR.className='leg-right';
+  
+  d.appendChild(body); d.appendChild(head); d.appendChild(tail);
+  d.appendChild(legL); d.appendChild(legR);
+  
+  dinoSection.appendChild(d);
+  
+  dinos.push({
+    d, tail, legL, legR, head,
+    angle: Math.random()*Math.PI*2,
+    speed: 0.1 + Math.random()*0.2
+  });
+}
+
+document.addEventListener('mousemove', e=>{
+  const x=(window.innerWidth/2 - e.clientX)/50;
+  const y=(window.innerHeight/2 - e.clientY)/50;
+  dinos.forEach(d=>d.d.style.transform=`rotateY(${x}deg) rotateX(${y}deg)`);
+});
+
+function animateDinos(){
+  dinos.forEach(d=>{
+    d.angle+=0.05;
+    d.tail.style.transform=`rotate(${Math.sin(d.angle)*20}deg)`;
+    d.legL.style.transform=`rotate(${Math.sin(d.angle)*15}deg)`;
+    d.legR.style.transform=`rotate(${Math.cos(d.angle)*15}deg)`;
+    d.head.style.transform=`rotate(${Math.sin(d.angle/2)*10}deg)`;
+    
+    let left = parseFloat(d.d.style.left);
+    left += d.speed;
+    if(left > 100) left = -10;
+    d.d.style.left = left + 'vw';
+  });
+  requestAnimationFrame(animateDinos);
+}
+animateDinos();
+
+/* PARTICULAS */
+for(let i=0;i<50;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  p.style.left=Math.random()*100+'%';
+  p.style.top=Math.random()*100+'%';
+  p.style.width=(Math.random()*3+2)+'px';
+  p.style.height=p.style.width;
+  dinoSection.appendChild(p);
+}
+function animateParticles(){
+  const ps=document.querySelectorAll('.particle');
+  ps.forEach(p=>{
+    let top=parseFloat(p.style.top);
+    top+=0.1;
+    if(top>100) top=0;
+    p.style.top=top+'%';
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+/* JOGO DINOSSAURO FUNCIONAL */
+const player=document.getElementById('player');
+const cactus=document.getElementById('cactus');
+const scoreEl=document.getElementById('score');
+let jumping=false, score=0, gameOver=false;
+
+document.addEventListener('keydown', e=>{
+  if(e.code==='Space' && !jumping && !gameOver) jump();
+});
+
+function jump(){
+  jumping=true;
+  let up=0;
+  const jumpInterval=setInterval(()=>{
+    if(up>=80){
+      clearInterval(jumpInterval);
+      const downInterval=setInterval(()=>{
+        if(up<=0){ jumping=false; clearInterval(downInterval);}
+        up-=5; player.style.bottom=up+'px';
+      },20);
+    }else{
+      up+=5; player.style.bottom=up+'px';
+    }
+  },20);
+}
+
+let cactusPos=100;
+function moveCactus(){
+  if(gameOver) return;
+  cactusPos-=2;
+  if(cactusPos<-20){
+    cactusPos=100;
+    score++;
+    scoreEl.innerText=score;
+  }
+  cactus.style.right=cactusPos+'%';
+  const playerBottom=parseInt(player.style.bottom||0);
+  if(cactusPos<55 && cactusPos>40 && playerBottom<40){
+    gameOver=true;
+    alert('Game Over! Pontuação: '+score);
+    window.location.reload();
+  }
+  requestAnimationFrame(moveCactus);
+}
+moveCactus();
+
+
+// Função de pular
+function jump(){
+  if(jumping) return;
+  jumping = true;
+  let up = 0;
+  const jumpInterval = setInterval(()=>{
+    if(up >= 80){
+      clearInterval(jumpInterval);
+      const downInterval = setInterval(()=>{
+        if(up <= 0){ jumping = false; clearInterval(downInterval);}
+        up -= 5; player.style.bottom = up+'px';
+      }, 20);
+    } else {
+      up += 5; player.style.bottom = up+'px';
+    }
+  }, 20);
+}
+
+// Movimento do cactus
+function moveCactus(){
+  if(gameOver) return;
+  cactusPos -= 2;
+  if(cactusPos < -20){
+    cactusPos = 100;
+    score++;
+    scoreEl.innerText = score;
+  }
+  cactus.style.right = cactusPos + '%';
+  
+  // Colisão
+  const playerBottom = parseInt(player.style.bottom || 0);
+  if(cactusPos < 55 && cactusPos > 40 && playerBottom < 40){
+    gameOver = true;
+    alert('Game Over! Pontuação: '+score);
+    window.location.reload();
+  }
+  
+  if(gameStarted) requestAnimationFrame(moveCactus);
+}
+
+// Evento de clique para iniciar
+const gameArea = document.getElementById('dino-game');
+gameArea.addEventListener('click', ()=>{
+  if(!gameStarted && !gameOver){
+    gameStarted = true;
+    moveCactus();
+  }
+});
+
+// Evento de teclado para pular
+document.addEventListener('keydown', e=>{
+  if(e.code === 'Space' && gameStarted && !jumping && !gameOver){
+    jump();
+  }
+});
+
+</script>
+
+</body>
+</html>
